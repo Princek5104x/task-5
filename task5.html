@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task-05 | Weather App - ProDigy Infotech</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #2193b0, #6dd5ed);
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: #ffffff22;
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    input {
+      width: 80%;
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 0.6rem 1.2rem;
+      background: #0066cc;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #004c99;
+    }
+
+    .weather {
+      margin-top: 1.5rem;
+    }
+
+    .weather h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .weather p {
+      margin: 0.3rem 0;
+    }
+
+    .error {
+      color: #ffdddd;
+      background: #44000055;
+      padding: 0.5rem;
+      margin-top: 1rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>🌦️ Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="getWeather()">Get Weather</button>
+    <button onclick="getWeatherByLocation()">📍 Use My Location</button>
+
+    <div class="weather" id="weather"></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    const API_KEY = 'YOUR_OPENWEATHERMAP_API_KEY'; // Replace with your API key
+
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return showError("Please enter a city name.");
+      fetchWeatherData(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`);
+    }
+
+    async function getWeatherByLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            const { latitude, longitude } = position.coords;
+            fetchWeatherData(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric`);
+          },
+          () => showError("Geolocation permission denied.")
+        );
+      } else {
+        showError("Geolocation not supported by your browser.");
+      }
+    }
+
+    async function fetchWeatherData(url) {
+      const weatherDiv = document.getElementById("weather");
+      const errorDiv = document.getElementById("error");
+      weatherDiv.innerHTML = '';
+      errorDiv.innerHTML = '';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("City not found or API error.");
+        const data = await res.json();
+
+        const weatherHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <p>🌡️ Temperature: ${data.main.temp}°C</p>
+          <p>🌤️ Condition: ${data.weather[0].main}</p>
+          <p>💧 Humidity: ${data.main.humidity}%</p>
+          <p>🌬️ Wind: ${data.wind.speed} m/s</p>
+        `;
+
+        weatherDiv.innerHTML = weatherHTML;
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function showError(message) {
+      document.getElementById('error').textContent = message;
+    }
+  </script>
+
+</body>
+</html>
